@@ -1,0 +1,25 @@
+name: Manual signed build
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to compile
+        default: v1.0.0
+        required: true
+        type: string
+      publish:
+        description: Also attach the APK to its GitHub release
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ inputs.tag }}
+      publish: ${{ inputs.publish }}
+    secrets: inherit

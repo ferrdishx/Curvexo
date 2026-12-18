@@ -1,0 +1,129 @@
+name: Signed release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build and publish
+        required: true
+        default: v1.0.0
+        type: string
+      publish:
+        description: Attach the signed APK to its release
+        default: true
+        type: boolean
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      publish:
+        required: true
+        type: boolean
+    secrets:
+      CURVEXO_KEYSTORE_BASE64:
+        required: true
+      CURVEXO_KEYSTORE_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.target.outputs.tag }}
+    steps:
+      - name: Resolve version tag
+        id: target
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ steps.target.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Compile signed APK
+        env:
+          KEYSTORE_B64: ${{ secrets.CURVEXO_KEYSTORE_BASE64 }}
+          ORG_GRADLE_PROJECT_curvexoSigningPassword: ${{ secrets.CURVEXO_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_curvexoSigningAlias: curvexo
+          ORG_GRADLE_PROJECT_curvexoSigningStore: ${{ runner.temp }}/curvexo.p12
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          test -n "$ORG_GRADLE_PROJECT_curvexoSigningPassword"
+          umask 077
+          trap 'rm -f "$ORG_GRADLE_PROJECT_curvexoSigningStore"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$ORG_GRADLE_PROJECT_curvexoSigningStore"
+          unset KEYSTORE_B64
+          bash gradlew --no-daemon assembleRelease
+      - name: Verify package, version and signing certificate
+        env:
+          TAG: ${{ steps.target.outputs.tag }}
+        run: |
+          set -euo pipefail
+          APK=$(find build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          test -f "$APK"
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee certificate.txt
+          grep -qi 'Signer #1 certificate SHA-256 digest: bfd4e9389eaef060bd5454492f753baa12aa26602c06af7a901c134dae23aeb5' certificate.txt
+          "$TOOLS/aapt" dump badging "$APK" > badging.txt
+          grep -F "package: name='com.motionlab.tuning'" badging.txt
+          grep -F "versionName='${TAG#v}'" badging.txt
+          mkdir -p dist
+          cp "$APK" "dist/Curvexo-$TAG.apk"
+          (cd dist && sha256sum "Curvexo-$TAG.apk" > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Curvexo-${{ steps.target.outputs.tag }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' || inputs.publish == true
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Curvexo-${{ needs.build.outputs.tag }}
+          path: dist
+      - name: Attach APK to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --draft --title "Curvexo ${TAG#v}" --generate-notes
+          fi
+          gh release upload "$TAG" "dist/Curvexo-$TAG.apk" dist/SHA256SUMS.txt --clobber
+          gh release view "$TAG" --json body --jq .body > release-notes.md
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("release-notes.md")
+          p.write_text(p.read_text().replace(
+              "The source code archives are available below. This release does not yet include a compiled APK.",
+              "Download the signed APK below. SHA256SUMS.txt contains its verification checksum."
+          ))
+          PY
+          gh release edit "$TAG" --notes-file release-notes.md --draft=false

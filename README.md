@@ -1,0 +1,139 @@
+<p align="center">
+  <img src="artwork/banner.webp" alt="Curvexo — Launcher motion, tuned by you." width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.0.0-a6ebd5?style=for-the-badge" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/Android-15-b9c9ff?style=for-the-badge&logo=android&logoColor=white" alt="Android 15">
+  <img src="https://img.shields.io/badge/Vector-Xposed-cfb8f7?style=for-the-badge" alt="Vector Xposed">
+</p>
+
+<h1 align="center">Curvexo</h1>
+<p align="center"><b>Launcher motion, tuned by you.</b><br>
+Fine-tune app opening and return-to-home animations with live previews and a Material 3 Expressive interface.</p>
+
+## ✨ Meet the first stable release
+
+Curvexo gives you control over the timing, curves and spring response of your launcher animations. Start with a preset, compare it against the reference preview, then adjust individual controls to get the response you prefer.
+
+**1.0.0 is the first stable release**, following device testing by the creator. The supported setup is Android 15 with Trebuchet on LineageOS 22.2 and Vector. Other launcher builds may expose different animation internals.
+
+## 🎛️ Make every transition yours
+
+| Area | What you can adjust |
+| --- | --- |
+| Opening | Duration and a visual cubic Bézier editor |
+| Return to Home | Horizontal and vertical damping and stiffness |
+| Return scale | Scale damping and stiffness |
+| Tracking | Automatic, top, center or bottom anchor |
+| Window transparency | Fade completion and its own Bézier curve |
+| Swipe response | Spring stiffness response to gesture velocity |
+| Wallpaper | Zoom intensity, zoom curve, opening background duration override and blur intensity |
+
+### 🌊 Separate profiles, live comparisons
+
+Choose **Classic**, **Elegance**, **Dynamic** or **Sweet** independently for opening and return animations. Use the pace slider for quick changes and Advanced tuning for precise control.
+
+The preview can show opening, return to Home or the full cycle. Reference and custom settings appear side by side. Preview icons stay in place while the animation response is demonstrated.
+
+### 💾 Keep your favorite settings
+
+Save, apply, rename and duplicate custom presets. Export animation settings as JSON and import them later through **Backup and restore**.
+
+The JSON backup contains animation controls, the transparency toggle and tracking anchor. Saved preset collections and appearance preferences remain local to the app.
+
+### 🎨 An expressive interface
+
+- System, light and dark themes.
+- Android dynamic colors or the Curvexo palette.
+- Higher text contrast.
+- Interface motion intensity and elastic scrolling preferences.
+- Automatic previews, tap-to-play or paused playback.
+- English, Portuguese and a system-language option.
+- Animated About page with the official icon and creator profile.
+
+### 🔎 See what the launcher is doing
+
+The Home status card reports a confirmed launcher callback and the last confirmed opening or return operation. Diagnostics includes the detected launcher, Android version and current system blur availability. Export a text report when investigating a problem.
+
+## 📱 Compatibility
+
+| Requirement | Supported setup |
+| --- | --- |
+| Android | Android 15, API 35, for launcher hooks |
+| Launcher | Trebuchet / Quickstep |
+| Hook framework | Vector with legacy Xposed API support |
+| Scope | `com.android.launcher3` or `org.lineageos.trebuchet` |
+| Root | A working rooted Vector installation |
+| Device used for testing | Samsung Galaxy S9 SM-G9600, LineageOS 22.2 |
+
+The interface has a minimum Android version of 12. Launcher hooks are intentionally restricted to Android 15 and the supported package names.
+
+> **Wallpaper blur depends on your ROM.** SurfaceFlinger must support background blur and the system must currently enable it. A successful hook request does not guarantee that every launcher transition exposes a visible blur layer. The wallpaper preview inside Curvexo is simulated.
+
+## 🚀 Get started
+
+1. Install the Curvexo APK.
+2. Enable Curvexo in Vector and select your Trebuchet launcher as the scope.
+3. Restart the launcher so Vector can load the module into its process.
+4. Open Curvexo and enable **Apply to launcher**.
+5. Open an app from the Home screen and return Home.
+6. Check the confirmation on Curvexo’s Home screen, then start tuning **Gestures**.
+
+Most settings are read by the hooks during launcher operations. After replacing the module APK, restart the launcher to load the updated module code.
+
+### Updating from a beta
+
+Version 1.0.0 retains the package name `com.motionlab.tuning` and the signing key used since Beta 13. An APK signed with that key can update Beta 13, 14 and 15 directly.
+
+Earlier betas used a different key. Export your animation settings before uninstalling an older build, then install the current version and import your backup.
+
+## 🧭 Find your way around
+
+- **Home** shows launcher status, active profiles and shortcuts.
+- **Gestures** holds previews, profiles and pace controls.
+- **Advanced tuning** opens movement, scale, opening curve, transparency and wallpaper pages.
+- **Settings** contains appearance, interface motion, language, diagnostics and About.
+
+## 🛠️ Build from source
+
+Use JDK 17, Gradle 8.13, Android SDK Platform 36 and Build Tools 35.0.0. The app targets Android 15.
+
+Use the included wrapper or an installed Gradle 8.13:
+
+```sh
+./gradlew assembleDebug -PxposedApiJar=libs/xposed-api-82.jar
+```
+
+To build a signed release, supply your own signing properties:
+
+```sh
+./gradlew assembleRelease \
+  -PxposedApiJar=libs/xposed-api-82.jar \
+  -PcurvexoSigningStore=/absolute/path/to/your-key.p12 \
+  -PcurvexoSigningAlias=your-alias \
+  -PcurvexoSigningPassword=your-password
+```
+
+Keep signing passwords in private Gradle properties for regular development. The source archive excludes the private release key. A locally generated key produces a different APK signature.
+
+## 🎨 Brand assets
+
+- [Official icon, SVG](artwork/curvexo.svg)
+- [Official banner](artwork/banner.webp)
+
+The adaptive Android icon also includes a monochrome layer for themed icons.
+
+## 🤝 Credits
+
+Created by **ferrdishx · feerd**.
+
+Built with AndroidX, Jetpack Compose, Material 3 and the Xposed API. Interface and motion references include Material 3 Expressive, Home Up and Pixel Launcher Enhanced.
+
+Third-party components retain their respective licenses. A distribution license for Curvexo itself has not been selected in this source package.
+
+<p align="center">
+  <a href="https://github.com/ferrdishx">GitHub profile</a>
+  ·
+  <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>
+</p>

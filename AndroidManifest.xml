@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.motionlab.tuning"
+    android:versionCode="16" android:versionName="1.0.0">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35"/>
+    <queries>
+        <package android:name="com.android.launcher3"/>
+        <package android:name="org.lineageos.trebuchet"/>
+    </queries>
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <provider android:name=".LauncherStatusProvider"
+            android:authorities="com.motionlab.tuning.launcher_status" android:exported="true"/>
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <meta-data android:name="xposedmodule" android:value="true"/>
+        <meta-data android:name="xposeddescription" android:value="Curvexo launcher animation tuning"/>
+        <meta-data android:name="xposedminversion" android:value="82"/>
+        <meta-data android:name="xposedsharedprefs" android:value="true"/>
+        <meta-data android:name="xposedscope" android:value="com.android.launcher3;org.lineageos.trebuchet"/>
+    </application>
+</manifest>

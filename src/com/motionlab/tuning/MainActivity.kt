@@ -151,6 +151,60 @@ private enum class Preset(val speed: Float, val damping: Float, val stiffness: F
     Sweet(.23f, .84f, 115f),
 }
 
+private data class StylePreset(
+    val title: String, val description: Labels, val fade: Boolean, val anchor: Int,
+    val controls: Map<Control, Float>,
+)
+
+// Full styles inspired by other launchers. Each one sets every control at once:
+// opening, return springs, swipe response, window fade, tracking and wallpaper.
+private val stylePresets = listOf(
+    StylePreset("One UI 9", labels(
+        "Inspired by One UI 9: fast, composed opening and an elegant, high-damping landing.",
+        "Inspirado na One UI 9: abertura rápida e composta, com pouso elegante e bem amortecido."),
+        fade = false, anchor = -1, controls = mapOf(
+            Control.Duration to 380f, Control.X1 to .22f, Control.Y1 to 0f, Control.X2 to 0f, Control.Y2 to 1f,
+            Control.Dx to .94f, Control.Dy to .94f, Control.Sx to 230f, Control.Sy to 230f,
+            Control.Dz to .92f, Control.Sz to 300f, Control.Velocity to .35f,
+            Control.Finish to .85f, Control.Ax1 to .22f, Control.Ay1 to 0f, Control.Ax2 to 0f, Control.Ay2 to 1f,
+            Control.Zoom to .55f, Control.Blur to .35f, Control.WallDuration to 340f,
+            Control.Wx1 to .22f, Control.Wy1 to 0f, Control.Wx2 to 0f, Control.Wy2 to 1f,
+        )),
+    StylePreset("HyperOS 4", labels(
+        "Inspired by HyperOS 4: glassy, theatrical expansion with strong wallpaper motion and a slight overshoot.",
+        "Inspirado no HyperOS 4: expansão vítrea e teatral, papel de parede marcante e leve overshoot."),
+        fade = true, anchor = 2, controls = mapOf(
+            Control.Duration to 540f, Control.X1 to .16f, Control.Y1 to .72f, Control.X2 to .18f, Control.Y2 to 1f,
+            Control.Dx to .72f, Control.Dy to .70f, Control.Sx to 185f, Control.Sy to 175f,
+            Control.Dz to .68f, Control.Sz to 240f, Control.Velocity to .65f,
+            Control.Finish to .72f, Control.Ax1 to .16f, Control.Ay1 to .72f, Control.Ax2 to .18f, Control.Ay2 to 1f,
+            Control.Zoom to 1.45f, Control.Blur to 1.50f, Control.WallDuration to 520f,
+            Control.Wx1 to .16f, Control.Wy1 to .72f, Control.Wx2 to .18f, Control.Wy2 to 1f,
+        )),
+    StylePreset("iOS 27", labels(
+        "Inspired by iOS 27: a physical spring with no bounce and a long, soft settle.",
+        "Inspirado no iOS 27: mola física sem bounce, com acomodação longa e suave."),
+        fade = true, anchor = 1, controls = mapOf(
+            Control.Duration to 460f, Control.X1 to .32f, Control.Y1 to .72f, Control.X2 to 0f, Control.Y2 to 1f,
+            Control.Dx to .90f, Control.Dy to .90f, Control.Sx to 160f, Control.Sy to 160f,
+            Control.Dz to .90f, Control.Sz to 210f, Control.Velocity to .80f,
+            Control.Finish to .95f, Control.Ax1 to .32f, Control.Ay1 to .72f, Control.Ax2 to 0f, Control.Ay2 to 1f,
+            Control.Zoom to .45f, Control.Blur to .25f, Control.WallDuration to 430f,
+            Control.Wx1 to .32f, Control.Wy1 to .72f, Control.Wx2 to 0f, Control.Wy2 to 1f,
+        )),
+    StylePreset("OriginOS", labels(
+        "Inspired by OriginOS: fluid and iOS-like, but springier, with medium-strong wallpaper motion.",
+        "Inspirado no OriginOS: fluido, no estilo iOS, mas mais elástico e com papel de parede médio-forte."),
+        fade = true, anchor = 2, controls = mapOf(
+            Control.Duration to 490f, Control.X1 to .20f, Control.Y1 to .68f, Control.X2 to .12f, Control.Y2 to 1f,
+            Control.Dx to .78f, Control.Dy to .76f, Control.Sx to 200f, Control.Sy to 190f,
+            Control.Dz to .75f, Control.Sz to 260f, Control.Velocity to .60f,
+            Control.Finish to .80f, Control.Ax1 to .20f, Control.Ay1 to .68f, Control.Ax2 to .12f, Control.Ay2 to 1f,
+            Control.Zoom to 1.05f, Control.Blur to .95f, Control.WallDuration to 470f,
+            Control.Wx1 to .20f, Control.Wy1 to .68f, Control.Wx2 to .12f, Control.Wy2 to 1f,
+        )),
+)
+
 class MainActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -258,6 +312,40 @@ private fun Curvexo(prefs: SharedPreferences, ui: SharedPreferences, vectorReady
             Control.Sz to (stiffness + 90),
             Control.Dx to damping, Control.Dy to damping, Control.Dz to damping,
         )
+    }
+
+    fun applyStyle(style: StylePreset) {
+        applyControls(style.controls, style.title)
+        fade = style.fade
+        anchor = style.anchor
+        prefs.edit().putBoolean("alpha_enabled", fade).putInt("tracking_anchor", anchor).apply()
+        message = labels("${style.title} style applied", "Estilo ${style.title} aplicado")
+    }
+    fun surpriseMe() {
+        val random = kotlin.random.Random.Default
+        fun between(min: Float, max: Float) = min + random.nextFloat() * (max - min)
+        val duration = between(340f, 580f)
+        val x1 = between(.10f, .35f); val y1 = between(0f, .80f)
+        val x2 = between(0f, .30f); val y2 = between(.90f, 1f)
+        val damping = between(.68f, .95f)
+        val stiffness = between(140f, 280f)
+        applyControls(mapOf(
+            Control.Duration to duration, Control.X1 to x1, Control.Y1 to y1, Control.X2 to x2, Control.Y2 to y2,
+            Control.Dx to damping, Control.Dy to (damping + between(-.03f, .03f)).coerceIn(.68f, .95f),
+            Control.Sx to stiffness, Control.Sy to (stiffness + between(-15f, 15f)).coerceIn(140f, 280f),
+            Control.Dz to (damping + between(-.04f, .02f)).coerceIn(.68f, .95f),
+            Control.Sz to stiffness + between(40f, 90f), Control.Velocity to between(.20f, .85f),
+            Control.Finish to between(.70f, .95f),
+            Control.Ax1 to x1, Control.Ay1 to y1, Control.Ax2 to x2, Control.Ay2 to y2,
+            Control.Zoom to between(.30f, 1.50f), Control.Blur to between(0f, 1.50f),
+            Control.WallDuration to (duration + between(-40f, 20f)).coerceIn(300f, 620f),
+            Control.Wx1 to x1, Control.Wy1 to y1, Control.Wx2 to x2, Control.Wy2 to y2,
+        ))
+        fade = random.nextBoolean()
+        anchor = random.nextInt(-1, 3)
+        prefs.edit().putBoolean("alpha_enabled", fade).putInt("tracking_anchor", anchor).apply()
+        message = labels("Surprise style applied — save it if you like it",
+            "Estilo surpresa aplicado — salve se gostar")
     }
 
     val diagnosticExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -447,6 +535,21 @@ private fun Curvexo(prefs: SharedPreferences, ui: SharedPreferences, vectorReady
                                 Text(labels("Reference", "Referência").text(), color = MaterialTheme.colorScheme.tertiary)
                                 Text(labels("Your adjustment", "Seu ajuste").text(), color = MaterialTheme.colorScheme.primary)
                             }
+                            SectionTitle(labels("Style presets", "Presets de estilo"))
+                            Text(labels(
+                                "Complete styles inspired by other systems. One tap sets opening, return, fade and wallpaper together.",
+                                "Estilos completos inspirados em outros sistemas. Um toque ajusta abertura, retorno, transparência e papel de parede juntos.").text(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            stylePresets.forEach { style ->
+                                StylePresetCard(style,
+                                    selected = openingPreset == style.title && returnPreset == style.title) {
+                                    applyStyle(style)
+                                }
+                            }
+                            OutlinedButton(onClick = { surpriseMe() }) {
+                                Text(labels("Surprise me", "Surpreenda-me").text())
+                            }
                             SectionTitle(labels("Animation profiles", "Perfis de animação"))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf(PreviewMode.Opening, PreviewMode.Return).forEach { option ->
@@ -518,7 +621,7 @@ private fun Curvexo(prefs: SharedPreferences, ui: SharedPreferences, vectorReady
                             anchor = preset.optInt("anchor", -1)
                             prefs.edit().putBoolean("alpha_enabled", fade).putInt("tracking_anchor", anchor).apply()
                             message = labels("Preset applied", "Preset aplicado")
-                        })
+                        }, onMessage = { message = it })
                         Page.Wallpaper -> {
                             Text(labels("Zoom and blur follow the launcher’s depth. Blur requires system support. Set duration to 0 to use launcher timing.",
                                 "Zoom e desfoque seguem a profundidade do launcher. O desfoque depende do sistema. Use duração 0 para manter o tempo do launcher.").text())
@@ -684,7 +787,7 @@ private fun Curvexo(prefs: SharedPreferences, ui: SharedPreferences, vectorReady
                                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                     MorphingBrand()
                                     Text("Curvexo", style = MaterialTheme.typography.headlineLarge)
-                                    SuggestionChip(onClick = { open(Page.Changelog) }, label = { Text("1.0.0 · #16") })
+                                    SuggestionChip(onClick = { open(Page.Changelog) }, label = { Text("1.1.0 · #17") })
                                     Text(labels("Shape the way your launcher moves.", "Dê forma ao movimento do seu launcher.").text(),
                                         style = MaterialTheme.typography.bodyMedium)
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -718,12 +821,21 @@ private fun Curvexo(prefs: SharedPreferences, ui: SharedPreferences, vectorReady
                                     }
                                 }
                             }
-                            Route(Page.Changelog, labels("First stable release", "Primeira versão estável")) { open(Page.Changelog) }
+                            Route(Page.Changelog, labels("Style presets and more", "Presets de estilo e mais")) { open(Page.Changelog) }
                             SectionTitle(labels("Created by", "Criado por"))
                             CreatorProfile()
                             Route(Page.Licenses, labels("Libraries and acknowledgements", "Bibliotecas e agradecimentos")) { open(Page.Licenses) }
                         }
                         Page.Changelog -> {
+                            Text("1.1.0", style = MaterialTheme.typography.headlineMedium)
+                            Text(labels("Style presets", "Presets de estilo").text(),
+                                style = MaterialTheme.typography.titleLarge)
+                            Text(labels("Complete styles inspired by One UI 9, HyperOS 4, iOS 27 and OriginOS — one tap sets opening, return, fade, tracking and wallpaper together.",
+                                "Estilos completos inspirados na One UI 9, no HyperOS 4, no iOS 27 e no OriginOS — um toque ajusta abertura, retorno, transparência, rastreamento e papel de parede juntos.").text())
+                            Text(labels("Surprise me generates a random style within safe ranges, and saved presets can now be exported and imported as a shareable preset pack.",
+                                "O Surpreenda-me gera um estilo aleatório dentro de faixas seguras, e os presets salvos agora podem ser exportados e importados como um pacote compartilhável.").text())
+                            Text(labels("Interface and documentation in English and Portuguese. The signed release updates directly over 1.0.0.",
+                                "Interface e documentação em inglês e português. A versão assinada atualiza diretamente sobre a 1.0.0.").text())
                             Text("1.0.0", style = MaterialTheme.typography.headlineMedium)
                             Text(labels("First stable release", "Primeira versão estável").text(),
                                 style = MaterialTheme.typography.titleLarge)
@@ -873,13 +985,98 @@ private fun CurveEditor(points: List<Float>, onMove: (Int, Offset) -> Unit) {
 }
 
 @Composable
+private fun StylePresetCard(style: StylePreset, selected: Boolean, onClick: () -> Unit) {
+    Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+            else MaterialTheme.colorScheme.onSurface) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(style.title, style = MaterialTheme.typography.titleMedium)
+                Text(style.description.text(), style = MaterialTheme.typography.bodySmall)
+            }
+            if (selected) {
+                Icon(Icons.Filled.Star, labels("Active style", "Estilo ativo").text())
+                Text(labels("Active", "Ativo").text(), style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+}
+
+@Composable
 private fun SavedPresets(raw: String, onUpdate: (String) -> Unit,
-    capture: () -> JSONObject, load: (JSONObject) -> Unit,
+    capture: () -> JSONObject, load: (JSONObject) -> Unit, onMessage: (Labels) -> Unit,
 ) {
     val presets = remember(raw) { runCatching { JSONObject(raw) }.getOrElse { JSONObject() } }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var name by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+    val exportPack = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            onMessage(runCatching {
+                val pack = JSONObject().put("type", "curvexo-preset-pack").put("version", 1)
+                    .put("presets", JSONObject(raw))
+                checkNotNull(context.contentResolver.openOutputStream(uri)).use {
+                    it.write(pack.toString(2).toByteArray(Charsets.UTF_8))
+                }
+                labels("Preset pack exported", "Pacote de presets exportado")
+            }.getOrElse { labels("Couldn't export preset pack", "Não foi possível exportar o pacote de presets") })
+        }
+    }
+    val importPack = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            onMessage(runCatching {
+                val root = checkNotNull(context.contentResolver.openInputStream(uri)).use {
+                    val data = ByteArray(262_145)
+                    var size = 0
+                    while (size < data.size) {
+                        val count = it.read(data, size, data.size - size)
+                        if (count < 0) break
+                        size += count
+                    }
+                    require(size < data.size)
+                    JSONObject(String(data, 0, size, Charsets.UTF_8))
+                }
+                val incoming = root.optJSONObject("presets") ?: root
+                require(incoming.length() in 1..100)
+                val merged = JSONObject(raw)
+                var imported = 0
+                incoming.keys().forEach { key ->
+                    val name = key.trim()
+                    val preset = incoming.optJSONObject(key)
+                    require(name.isNotEmpty() && name.length <= 40 && preset != null)
+                    Control.entries.forEach { control ->
+                        if (preset.has(control.key)) {
+                            val value = preset.getDouble(control.key).toFloat()
+                            require(value.isFinite() && value in control.min..control.max)
+                        }
+                    }
+                    require(preset.optInt("anchor", -1) in -1..2)
+                    var target = name
+                    var index = 2
+                    while (merged.has(target)) target = "$name (${index++})"
+                    merged.put(target, preset)
+                    imported++
+                }
+                onUpdate(merged.toString())
+                labels("$imported preset(s) imported", "$imported preset(s) importado(s)")
+            }.getOrElse { labels("This preset pack is invalid", "Este pacote de presets é inválido") })
+        }
+    }
     Button(onClick = { editing = ""; name = "" }) { Text(labels("Save current settings", "Salvar ajustes atuais").text()) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(enabled = presets.length() > 0,
+            onClick = { exportPack.launch("Curvexo-presets.json") }) {
+            Text(labels("Export preset pack", "Exportar pacote").text())
+        }
+        OutlinedButton(onClick = { importPack.launch(arrayOf("application/json", "text/plain")) }) {
+            Text(labels("Import preset pack", "Importar pacote").text())
+        }
+    }
     if (presets.length() == 0) {
         Text(labels("Your saved presets will appear here.", "Seus presets salvos aparecerão aqui.").text())
     }
@@ -1479,7 +1676,7 @@ private fun diagnosticReport(context: android.content.Context, enabled: Boolean,
     val launcher = context.packageManager.resolveActivity(launcherIntent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
     val name = launcher?.activityInfo?.packageName ?: "Unknown"
     val version = runCatching { context.packageManager.getPackageInfo(name, 0).versionName }.getOrNull() ?: "Unknown"
-    return listOf("Curvexo 1.0.0 (#16)",
+    return listOf("Curvexo 1.1.0 (#17)",
         "Android ${android.os.Build.VERSION.RELEASE} · API ${android.os.Build.VERSION.SDK_INT}",
         "Launcher: $name", "Launcher version: $version",
         "Apply to launcher: $enabled", "Shared preferences available: $readable",

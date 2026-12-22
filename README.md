@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-a6ebd5?style=for-the-badge" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/version-1.1.0-a6ebd5?style=for-the-badge" alt="Version 1.1.0">
   <img src="https://img.shields.io/badge/Android-15-b9c9ff?style=for-the-badge&logo=android&logoColor=white" alt="Android 15">
   <img src="https://img.shields.io/badge/Vector-Xposed-cfb8f7?style=for-the-badge" alt="Vector Xposed">
 </p>
@@ -36,7 +36,7 @@ Fine-tune app opening and return-to-home animations with live previews and a Mat
 
 Curvexo gives you control over the timing, curves and spring response of your launcher animations. Start with a preset, compare it against the reference preview, then adjust individual controls to get the response you prefer.
 
-**1.0.0 is the first stable release**, following device testing by the creator. The supported setup is Android 15 with Trebuchet on LineageOS 22.2 and Vector. Other launcher builds may expose different animation internals.
+**1.1.0 adds complete style presets** (see below), building on the first stable 1.0.0 release. The supported setup is Android 15 with Trebuchet on LineageOS 22.2 and Vector. Other launcher builds may expose different animation internals.
 
 ## Features
 
@@ -52,6 +52,19 @@ Curvexo gives you control over the timing, curves and spring response of your la
 | Swipe response | Spring stiffness response to gesture velocity |
 | Wallpaper | Zoom intensity, zoom curve, opening background duration override and blur intensity |
 
+### Style presets (new in 1.1.0)
+
+Complete styles inspired by other systems — one tap sets opening duration and curve, return springs, swipe response, window fade, tracking anchor and wallpaper zoom/blur together:
+
+- **One UI 9** — inspired by One UI 9: fast, composed opening and an elegant, high-damping landing, with discreet wallpaper motion.
+- **HyperOS 4** — inspired by HyperOS 4: glassy, theatrical expansion, strong wallpaper zoom and blur, and a slight overshoot on return.
+- **iOS 27** — inspired by iOS 27: a physical spring with no bounce and a long, soft settle, with subtle wallpaper motion.
+- **OriginOS** — inspired by OriginOS: fluid and iOS-like, but springier, with medium-strong wallpaper motion.
+
+These styles reproduce the character of each system within what the Trebuchet hooks can control (timing, curves, springs, fade and wallpaper); native effects such as liquid glass or fingerprint ripples are not recreated. Style names are used descriptively — Curvexo is not affiliated with Samsung, Xiaomi, Apple or vivo.
+
+**Surprise me** generates a random style within safe ranges. Save it as a preset if you like it.
+
 ### Profiles and live comparisons
 
 Choose **Classic**, **Elegance**, **Dynamic** or **Sweet** independently for opening and return animations. Use the pace slider for quick changes and Advanced tuning for precise control.
@@ -62,7 +75,9 @@ The preview can show opening, return to Home or the full cycle. Reference and cu
 
 Save, apply, rename and duplicate custom presets. Export animation settings as JSON and import them later through **Backup and restore**.
 
-The JSON backup contains animation controls, the transparency toggle and tracking anchor. Saved preset collections and appearance preferences remain local to the app.
+Since 1.1.0, saved presets can also be exported and imported as a shareable **preset pack** from **Saved presets**; importing merges the pack into your collection without overwriting existing presets.
+
+The JSON backup contains animation controls, the transparency toggle and tracking anchor. Appearance preferences remain local to the app.
 
 ### Interface
 
@@ -110,7 +125,7 @@ Most settings are read by the hooks during launcher operations. After replacing 
 
 ### Updating from a beta
 
-Version 1.0.0 retains the package name `com.motionlab.tuning` and the signing key used since Beta 13. An APK signed with that key can update Beta 13, 14 and 15 directly.
+Version 1.1.0 retains the package name `com.motionlab.tuning` and the same signing key as 1.0.0 (in use since Beta 13), so the signed 1.1.0 release APK updates 1.0.0 — and Beta 13, 14 and 15 — directly, with no uninstall needed.
 
 Earlier betas used a different key. Export your animation settings before uninstalling an older build, then install the current version and import your backup.
 

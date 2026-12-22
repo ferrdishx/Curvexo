@@ -12,8 +12,8 @@ android {
         applicationId = "com.motionlab.tuning"
         minSdk = 31
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.0.0"
+        versionCode = 17
+        versionName = "1.1.0"
     }
     buildFeatures { compose = true }
     sourceSets["main"].apply {

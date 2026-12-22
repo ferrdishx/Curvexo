@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-a6ebd5?style=for-the-badge" alt="Versão 1.0.0">
+  <img src="https://img.shields.io/badge/version-1.1.0-a6ebd5?style=for-the-badge" alt="Versão 1.1.0">
   <img src="https://img.shields.io/badge/Android-15-b9c9ff?style=for-the-badge&logo=android&logoColor=white" alt="Android 15">
   <img src="https://img.shields.io/badge/Vector-Xposed-cfb8f7?style=for-the-badge" alt="Vector Xposed">
 </p>
@@ -36,7 +36,7 @@ Ajuste as animações de abrir apps e voltar para a tela inicial, com prévias a
 
 O Curvexo permite controlar o tempo, as curvas e a resposta de mola das animações do launcher. Comece com um preset, compare com a prévia de referência e depois ajuste os controles individualmente até ficar do jeito que você prefere.
 
-**A versão 1.0.0 é a primeira versão estável**, após testes no dispositivo do criador. A configuração suportada é Android 15 com Trebuchet no LineageOS 22.2 e Vector. Outros launchers podem expor detalhes internos de animação diferentes.
+**A versão 1.1.0 adiciona presets de estilo completos** (veja abaixo), sobre a primeira versão estável 1.0.0. A configuração suportada é Android 15 com Trebuchet no LineageOS 22.2 e Vector. Outros launchers podem expor detalhes internos de animação diferentes.
 
 ## Recursos
 
@@ -52,6 +52,19 @@ O Curvexo permite controlar o tempo, as curvas e a resposta de mola das animaç�
 | Resposta ao gesto | Rigidez da mola conforme a velocidade do gesto |
 | Papel de parede | Intensidade do zoom, curva do zoom, sobrescrita da duração da abertura do fundo e intensidade do blur |
 
+### Presets de estilo (novidade na 1.1.0)
+
+Estilos completos inspirados em outros sistemas — um toque ajusta juntos duração e curva de abertura, molas de retorno, resposta ao gesto, transparência da janela, âncora de rastreamento e zoom/blur do papel de parede:
+
+- **One UI 9** — inspirado na One UI 9: abertura rápida e composta, pouso elegante e bem amortecido, com papel de parede discreto.
+- **HyperOS 4** — inspirado no HyperOS 4: expansão vítrea e teatral, zoom e blur fortes no papel de parede e leve overshoot no retorno.
+- **iOS 27** — inspirado no iOS 27: mola física sem bounce, acomodação longa e suave, com papel de parede sutil.
+- **OriginOS** — inspirado no OriginOS: fluido, no estilo iOS, mas mais elástico, com papel de parede médio-forte.
+
+Esses estilos reproduzem o caráter de cada sistema dentro do que os hooks do Trebuchet controlam (tempo, curvas, molas, transparência e papel de parede); efeitos nativos como vidro líquido ou ripple de digital não são recriados. Os nomes são usados de forma descritiva — o Curvexo não é afiliado à Samsung, Xiaomi, Apple ou vivo.
+
+O **Surpreenda-me** gera um estilo aleatório dentro de faixas seguras. Salve como preset se gostar.
+
 ### Perfis e comparações ao vivo
 
 Escolha **Classic**, **Elegance**, **Dynamic** ou **Sweet**, separadamente para as animações de abertura e de retorno. Use o controle de ritmo para ajustes rápidos e a configuração avançada para controle preciso.
@@ -62,7 +75,9 @@ A prévia pode mostrar abertura, retorno para a tela inicial ou o ciclo completo
 
 Salve, aplique, renomeie e duplique presets personalizados. Exporte as configurações de animação em JSON e importe depois em **Backup e restauração**.
 
-O backup em JSON contém os controles de animação, a opção de transparência e a âncora de rastreamento. As coleções de presets salvas e as preferências de aparência continuam apenas no app.
+Desde a 1.1.0, os presets salvos também podem ser exportados e importados como um **pacote de presets** compartilhável em **Presets salvos**; a importação mescla o pacote à sua coleção sem sobrescrever presets existentes.
+
+O backup em JSON contém os controles de animação, a opção de transparência e a âncora de rastreamento. As preferências de aparência continuam apenas no app.
 
 ### Interface
 
@@ -110,7 +125,7 @@ A maioria das configurações é lida pelos hooks durante as operações do laun
 
 ### Atualizando a partir de uma beta
 
-A versão 1.0.0 mantém o nome de pacote `com.motionlab.tuning` e a chave de assinatura usada desde a Beta 13. Um APK assinado com essa chave pode atualizar diretamente as Betas 13, 14 e 15.
+A versão 1.1.0 mantém o nome de pacote `com.motionlab.tuning` e a mesma chave de assinatura da 1.0.0 (em uso desde a Beta 13), então o APK assinado da 1.1.0 atualiza diretamente a 1.0.0 — e as Betas 13, 14 e 15 — sem precisar desinstalar.
 
 Betas anteriores usaram outra chave. Exporte as suas configurações de animação antes de desinstalar uma versão antiga, instale a versão atual e importe o backup.
 
